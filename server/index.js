@@ -22,6 +22,16 @@ const quotes = [
 
 // 1. logRoutes — logs the HTTP method, URL, and timestamp for every request, then calls next()
 
+// Middleware function for logging route requests
+const logRoutes = (req, res, next) => {
+  const time = new Date().toLocaleString();
+  console.log(`${req.method}: ${req.originalUrl} - ${time}`);
+  next();
+};
+app.use(logRoutes);
+
+// Other endpoints and controllers
+
 // 2. express.static() — generates middleware that serves files from the frontend/ folder
 //    Use path.join(__dirname, '../frontend') to construct the absolute path
 
@@ -33,6 +43,12 @@ const quotes = [
 
 // listQuotes — sends all quotes as JSON
 //   If the request includes a ?topic= query string, send only quotes with a matching topic
+const listQuotes = (req, res, next) => {
+  const topic = req.query.topic
+  if (quotes[i] === topic) {
+    return quotes[i]
+  }
+}
 
 // getQuote — sends a single quote whose id matches req.params.id
 //   If no matching quote is found, respond with 404 and { error: 'No quote with id <id>' }
@@ -40,7 +56,8 @@ const quotes = [
 
 
 // TODO: Register endpoints here
-
+app.get('/api/quotes',)
+app.get('/api/quotes /: id')
 // GET /api/quotes
 // GET /api/quotes/:id
 
