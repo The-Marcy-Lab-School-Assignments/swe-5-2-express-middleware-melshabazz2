@@ -22,10 +22,26 @@ const quotes = [
 
 // 1. logRoutes — logs the HTTP method, URL, and timestamp for every request, then calls next()
 
+// Middleware function for logging route requests
+const logRoutes = (req, res, next) => {
+  const time = new Date().toLocaleString();
+  console.log(`${req.method}: ${req.originalUrl} - ${time}`);
+  next();
+};
+app.use(logRoutes);
+
+// Other endpoints and controllers
+
 // 2. express.static() — generates middleware that serves files from the frontend/ folder
 //    Use path.join(__dirname, '../frontend') to construct the absolute path
 
+const pathToFrontEnd = path.join(__dirname, '../frontend')
+const serveStatic = express.static(pathToFrontEnd)
+
 // TODO: Register middleware with app.use() before the controllers
+app.use(serveStatic)
+
+
 
 
 
@@ -33,14 +49,31 @@ const quotes = [
 
 // listQuotes — sends all quotes as JSON
 //   If the request includes a ?topic= query string, send only quotes with a matching topic
+const listQuotes = (req, res, next) => {
+  const { topic } = req.query
+  if (topic) {
+    res.send(quotes.filter((quote) => quote.topic === topic))
+    return
+  }
+  res.send(quotes)
+}
 
 // getQuote — sends a single quote whose id matches req.params.id
 //   If no matching quote is found, respond with 404 and { error: 'No quote with id <id>' }
-
+const getQuote = (req, res, next) => {
+  const quoteId = Number(req.params.id)
+  let foundQuote = quotes.find((quote) => quoteId === quote.id)
+  if (!foundQuote) {
+    res.status(404).send({ error: `No quote with id ${quoteId}` })
+    return
+  }
+  res.send(foundQuote)
+}
 
 
 // TODO: Register endpoints here
-
+app.get('/api/quotes', listQuotes)
+app.get('/api/quotes/:id', getQuote)
 // GET /api/quotes
 // GET /api/quotes/:id
 
@@ -48,6 +81,11 @@ const quotes = [
 
 // TODO: Add a catch-all fallback that responds with 404 and { error: 'Not found: <url>' }
 // Use app.use() and place it after all other routes
+const handleNotFound = (req, res, next) => {
+  res.status(404).send({ error: `Not found: ${req.originalUrl}` })
+}
+
+app.use(handleNotFound)
 
 
 
