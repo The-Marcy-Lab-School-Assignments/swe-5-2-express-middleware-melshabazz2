@@ -81,9 +81,11 @@ app.get('/api/quotes/:id', getQuote)
 
 // TODO: Add a catch-all fallback that responds with 404 and { error: 'Not found: <url>' }
 // Use app.use() and place it after all other routes
-app.use((req, res, next) => {
+const handleNotFound = (req, res, next) => {
   res.status(404).send({ error: `Not found: ${req.originalUrl}` })
-})
+}
+
+app.use(handleNotFound)
 
 
 
